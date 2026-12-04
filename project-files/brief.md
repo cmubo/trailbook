@@ -1,6 +1,6 @@
 # Trailbook project brief
 
-This is the product brief given on 10 October 2026. The wording is unchanged. The numbered sections are headings so the document is easier to read. It describes the requested product. What was built is in [technical-specification.md](technical-specification.md).
+This is the product brief given on 10 October 2026. The wording is unchanged except one rule, revised on 4 December 2026: nobody, including the owner, edits another person's comment. The numbered sections are headings so the document is easier to read. It describes the requested product. What was built is in [technical-specification.md](technical-specification.md).
 
 ## 1. Project objective
 
@@ -314,7 +314,7 @@ created_at      TIMESTAMPTZ
 updated_at      TIMESTAMPTZ
 ```
 
-Validate comment length and reject empty or whitespace-only comments. Members may create comments and manage their own comments. Do not allow members to modify another person's comments.
+Validate comment length and reject empty or whitespace-only comments. Anyone may create comments and manage their own. Nobody, including the owner, may edit another person's comment.
 
 ### hike_ratings
 
@@ -387,7 +387,7 @@ Enable Row Level Security on all tables exposed through the Supabase API. Create
 | View comments | Yes | Yes |
 | Create comments | Yes | Yes |
 | Edit own comments | Yes | Yes |
-| Edit another member's comments | Yes | No |
+| Edit another member's comments | No | No |
 | View ratings | Yes | Yes |
 | Create or update own rating | Yes | Yes |
 | Modify another member's rating | No, unless explicitly implementing trusted moderation | No |
@@ -570,7 +570,7 @@ Implement meaningful tests for the parts of the application where failures would
 - Ordinary members cannot create, edit or delete hikes.
 - Ordinary members cannot manage invitations.
 - Ordinary members cannot promote themselves to owner.
-- Members cannot edit another member's comments.
+- Nobody, including the owner, can edit another person's comment.
 - Members cannot modify another member's rating.
 - Unauthenticated users cannot read private hikes or photographs.
 

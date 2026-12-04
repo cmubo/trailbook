@@ -1,9 +1,10 @@
 "use client";
 
-import { useEffect, useId, useRef, useState } from "react";
+import { useEffect, useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { Search } from "lucide-react";
+import { Drawer } from "vaul";
 import { Logo } from "@/components/logo";
 import { ProfileAvatar } from "@/components/profile-avatar";
 import {
@@ -17,8 +18,6 @@ import { countLabel } from "@/lib/hikes/format";
 
 const fieldClass =
   "h-12 w-full rounded-[12px] border border-line bg-paper px-3 text-base font-normal text-ink outline-none focus-ring";
-
-const historyKey = "trailbookFilters";
 
 export function HikeFilterControls({
   hikes,
@@ -38,9 +37,6 @@ export function HikeFilterControls({
   children: React.ReactNode;
 }) {
   const router = useRouter();
-  const titleId = useId();
-  const dialogRef = useRef<HTMLDivElement>(null);
-  const pushed = useRef(false);
   const filterKey = hikeListHref(filters);
   const [open, setOpen] = useState(false);
   const [draftKey, setDraftKey] = useState(filterKey);
@@ -52,42 +48,26 @@ export function HikeFilterControls({
   const yearChoices = draft.year && !years.includes(draft.year) ? [draft.year, ...years] : years;
 
   useEffect(() => {
-    if (!open) {
-      return;
+    const mq = window.matchMedia("(min-width: 800px)");
+    function onBreakpoint() {
+      if (mq.matches) {
+        setOpen(false);
+        setDraft(filters);
+      }
     }
-
-    dialogRef.current?.focus();
-    const previousOverflow = document.body.style.overflow;
-    document.body.style.overflow = "hidden";
-
-    function onPop() {
-      pushed.current = false;
-      setOpen(false);
-      setDraft(filters);
-    }
-
-    window.addEventListener("popstate", onPop);
-    return () => {
-      document.body.style.overflow = previousOverflow;
-      window.removeEventListener("popstate", onPop);
-    };
-  }, [open, filters]);
+    mq.addEventListener("change", onBreakpoint);
+    return () => mq.removeEventListener("change", onBreakpoint);
+  }, [filters]);
 
   function openSheet() {
     setDraft(filters);
     setOpen(true);
-    if (!pushed.current) {
-      window.history.pushState({ [historyKey]: true }, "");
-      pushed.current = true;
-    }
   }
 
-  function closeSheet() {
-    setDraft(filters);
-    setOpen(false);
-    if (pushed.current) {
-      pushed.current = false;
-      window.history.back();
+  function handleOpenChange(next: boolean) {
+    setOpen(next);
+    if (!next) {
+      setDraft(filters);
     }
   }
 
@@ -95,10 +75,6 @@ export function HikeFilterControls({
     const href = hikeListHref(next);
     setDraft(next);
     setOpen(false);
-    if (pushed.current) {
-      window.history.replaceState(null, "", href);
-    }
-    pushed.current = false;
     router.replace(href);
   }
 
@@ -161,35 +137,16 @@ export function HikeFilterControls({
         </button>
       </div>
       {children}
-      {open ? (
-        <div className="min-[800px]:hidden">
-          <button
-            type="button"
-            aria-label="Close filters"
-            className="fixed inset-0 z-40 animate-[sheet-fade_300ms_ease-out] bg-[#171815]/50 motion-reduce:animate-none"
-            onClick={closeSheet}
-          />
-          <div
-            ref={dialogRef}
-            role="dialog"
-            aria-modal="true"
-            aria-labelledby={titleId}
-            tabIndex={-1}
-            className="fixed inset-x-0 bottom-0 z-50 flex max-h-[min(85vh,720px)] flex-col animate-[sheet-up_300ms_ease-out] rounded-t-[28px] bg-cream shadow-float outline-none motion-reduce:animate-none"
-            onKeyDown={(event) => {
-              if (event.key === "Escape") {
-                event.preventDefault();
-                closeSheet();
-              }
-            }}
+      <Drawer.Root open={open} onOpenChange={handleOpenChange}>
+        <Drawer.Portal>
+          <Drawer.Overlay className="fixed inset-0 z-40 bg-[#171815]/50" />
+          <Drawer.Content
+            aria-describedby={undefined}
+            className="fixed inset-x-0 bottom-0 z-50 flex max-h-[min(85vh,720px)] flex-col rounded-t-[28px] bg-cream shadow-float outline-none"
           >
-            <div className="flex justify-center pt-3" aria-hidden="true">
-              <span className="h-1.5 w-10 rounded-full bg-line-strong" />
-            </div>
+            <Drawer.Handle className="mt-3 !h-1.5 !w-10 !bg-line-strong !opacity-100" />
             <div className="overflow-y-auto px-4 pt-4 pb-8">
-              <h2 id={titleId} className="font-heading text-2xl font-semibold tracking-tight">
-                Find a hike
-              </h2>
+              <Drawer.Title className="font-heading text-2xl font-semibold tracking-tight">Find a hike</Drawer.Title>
               <div className="mt-4">
                 <HikeFilterFields
                   hikes={hikes}
@@ -203,9 +160,9 @@ export function HikeFilterControls({
                 />
               </div>
             </div>
-          </div>
-        </div>
-      ) : null}
+          </Drawer.Content>
+        </Drawer.Portal>
+      </Drawer.Root>
     </div>
   );
 }

@@ -31,3 +31,7 @@ _Avoid_: new user (when you mean a group member), visitor, signup
 **Display name**:
 The name shown for a Member in the journal. Set by the Owner on Invite; editable later by that Member on their profile (1–80 characters after trim).
 _Avoid_: username, handle, full legal name (unless they choose that)
+
+**Filter sheet**:
+The mobile-only bottom sheet on the hike list used to edit hike filters. It is dismissible (including swipe-down) and is not a centered modal dialog.
+_Avoid_: Filters modal, drawer (except when naming the Vaul primitive), bottom dialog

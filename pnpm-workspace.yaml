@@ -1,0 +1,4 @@
+# pnpm 12 defaults minimumReleaseAge to 1440 (1 day). The committed
+# lockfile currently pins a few transitive packages younger than that,
+# which blocks verifyDepsBeforeRun / install. Opt out for local installs.
+minimumReleaseAge: 0
